@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Отличник Swipe Game</title>
+    <style>
+      /* Сброс и базовые стили */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #fefffa;
+        font-family: sans-serif;
+        user-select: none;
+        touch-action: none;
+      }
+      /* Навигация */
+      #navbar {
+        background: #813838;
+        color: #fff;
+        padding: 0.5rem;
+      }
+      #navbar ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+      }
+      #navbar li {
+        cursor: pointer;
+      }
+      #navbar li:hover {
+        text-decoration: underline;
+      }
+      /* Статус */
+      #status {
+        display: flex;
+        flex: 1;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 1rem;
+        margin-top: 1rem;
+        font-size: 1.2rem;
+        color: #813838;
+      }
+      #center-score {
+        flex: 0 0 auto;
+      }
+      #timer-container {
+        flex: 1;
+        height: 20px;
+        background: #ddd;
+        margin: 0 1rem;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      #timer-bar {
+        width: 100%;
+        height: 100%;
+        background: #813838;
+        transition: width 0.1s linear;
+      }
+      /* Игровая область */
+      #game {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        width: 90%;
+        height: calc(90% - 4rem);
+        margin: 2rem auto 0;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+      #play-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        gap: 1rem;
+        position: relative;
+      }
+      #avatar {
+        width: 80%;
+        max-width: 250px;
+        transition: opacity 0.2s ease;
+        transform-origin: center center;
+      }
+      #combo-text {
+        position: absolute;
+        top: 10%;
+        font-size: 1.5rem;
+        color: #de2b2b;
+        opacity: 0;
+        pointer-events: none;
+        text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+      }
+      .show-combo {
+        animation: comboAnim 0.8s ease forwards;
+      }
+      @keyframes comboAnim {
+        0% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-2rem) scale(1.5);
+        }
+      }
+      #code-input {
+        font-size: 16px;
+      }
+      #name-input {
+        font-size: 16px;
+      }
+      /* Кнопка */
+      #start-btn {
+        padding: 0.8rem 1.5rem;
+        background: #813838;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        margin-bottom: 1rem;
+      }
+      /* Анимации аватара */
+      @keyframes pop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.2);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes shake {
+        0% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-10px);
+        }
+        40% {
+          transform: translateX(10px);
+        }
+        60% {
+          transform: translateX(-10px);
+        }
+        80% {
+          transform: translateX(10px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+      .pop {
+        animation: pop 0.3s ease forwards;
+      }
+      .shake {
+        animation: shake 0.3s ease forwards;
+      }
+      /* Модалки */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+      }
+      .overlay.active {
+        display: flex;
+      }
+      .modal {
+        background: #fff;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        max-width: 90%;
+        max-height: 80%;
+        overflow-y: auto;
+        position: relative;
+      }
+      .modal .close {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.3rem;
+        cursor: pointer;
+        font-size: 1.5rem;
+      }
+      .section {
+        display: none;
+      }
+      .section.active {
+        display: block;
+      }
+      /* Лидерборд */
+      #leaderboard-tabs {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+      #leaderboard-tabs button {
+        flex: 1;
+        padding: 0.5rem;
+        cursor: pointer;
+        border: 1px solid #813838;
+        background: #fff;
+        color: #813838;
+      }
+      #leaderboard-tabs button.active {
+        background: #813838;
+        color: #fff;
+      }
+      #leader-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+      #leader-list li {
+        padding: 0.3rem;
+      }
+      #leader-list li.current {
+        background: #fffa8b;
+      }
+      /* Стили уведомления */
+      #custom-alert {
+        display: none;
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translateX(-50%);
+        background: #813838;
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        z-index: 9999;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        max-width: 90%;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        word-break: break-word;
+        width: 80%;
+        justify-content: center;
+      }
+      #custom-alert-icon {
+        font-size: 1.2rem;
+        flex-shrink: 0;
+      }
+      #custom-alert .close {
+        cursor: pointer;
+        margin-left: 0.5rem;
+        font-size: 1.2rem;
+      }
+      @media (max-width: 1000px) {
+        #custom-alert {
+          font-size: 0.9rem;
+          padding: 0.8rem 1rem;
+          display: none;
+        }
+        #custom-alert-icon {
+          font-size: 1rem;
+        }
+      }
+      #browser-banner {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #ffecb3;
+        color: #333;
+        padding: 0.75rem;
+        font-size: 1rem;
+        text-align: center;
+        z-index: 9999;
+        box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+      }
+      #browser-banner a {
+        font-weight: bold;
+        color: #b85b00;
+        text-decoration: underline;
+      }
+      /* Стили для афиши "Об игре" */
+      #about {
+        background: linear-gradient(135deg, #ffecd2, #fcb69f);
+        border: 5px solid #813838;
+        padding: 0.5rem;
+        border-radius: 16px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        color: #3a1d1d;
+        position: relative;
+      }
+
+      #about h2 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        color: #b22222;
+        text-shadow: 2px 2px 0 #fff;
+      }
+
+      #about p {
+        font-size: 1rem;
+        line-height: 1.6;
+        background: rgba(255, 255, 255, 0.7);
+        padding: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+      }
+
+      #about::before {
+        content: "🎉";
+        font-size: 3rem;
+        position: absolute;
+        top: -1rem;
+        left: -1rem;
+        animation: floatIcon 2s infinite ease-in-out;
+      }
+      #about::after {
+        content: "🏆";
+        font-size: 3rem;
+        position: absolute;
+        bottom: -1rem;
+        right: -1rem;
+        animation: floatIcon 2s infinite ease-in-out;
+      }
+
+      @keyframes floatIcon {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="browser-banner" style="display: none">
+      Вы используете встроенный браузер.
+      <a href="#" onclick="openInBrowser()">Открыть в браузере</a>
+    </div>
+    <nav id="navbar">
+      <ul>
+        <li data-section="about">Об игре</li>
+        <li data-section="leaders">Лидеры</li>
+        <li data-section="code">Код</li>
+        <li data-section="name">Имя</li>
+      </ul>
+    </nav>
+    <div id="status">
+      <div id="center-score">Счёт: 0</div>
+      <div id="timer-container"><div id="timer-bar"></div></div>
+    </div>
+    <div id="game">
+      <div id="play-area">
+        <img id="avatar" src="/static/images/up_red.JPG" alt="avatar" />
+        <div id="combo-text"></div>
+      </div>
+      <button id="start-btn">Начать игру</button>
+    </div>
+    <div id="overlay" class="overlay">
+      <div class="modal">
+        <span class="close"> ✖️</span>
+        <div id="about" class="section">
+          <p>
+            Свайпайте в сторону, куда указывает Отличник:<br />
+            <strong>🔴🎓 Если шапочка красная</strong> — в ту же сторону,<br />
+            <strong>🔵🎓 Если шапочка синяя</strong> — в противоположную.<br />
+            Не ошибайтесь, собирайте комбо и побеждайте!<br />
+            В день ярмарки покупайте билет, вводите код и участвуйте в призовом розыгрыше!<br />
+            🎁<br />
+            (P.S.
+            <a href="{{ url_for('tech') }}">Ознакомиться с технологиями</a>)
+          </p>
+        </div>
+        <div id="name" class="section">
+          <h2>Сменить имя</h2>
+          <p>Текущее имя: <strong id="current-name-display"></strong></p>
+          <input type="text" id="name-input" placeholder="Введите новое имя" />
+          <button id="name-submit">OK</button>
+        </div>
+        <div id="leaders" class="section">
+          <h2>Рейтинг игроков</h2>
+          <div id="leaderboard-tabs">
+            <button id="tab-no-key" class="active">Общий</button>
+            <button id="tab-with-key">Призовой</button>
+          </div>
+          <ul id="leader-list"></ul>
+        </div>
+        <div id="code" class="section">
+          <h2>Ввести код</h2>
+          <input type="text" id="code-input" placeholder="Введите код" />
+          <button id="code-submit">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Кастомное окно уведомления -->
+    <div id="custom-alert">
+      <span id="custom-alert-text"
+        >Это мобильная игра, откройте с телефона!</span
+      >
+      <span id="custom-alert-close" class="close">&times;</span>
+    </div>
+
+    <script>
+      const startBtn = document.getElementById("start-btn");
+      const timerBar = document.getElementById("timer-bar");
+      const centerScore = document.getElementById("center-score");
+      const avatar = document.getElementById("avatar");
+      const comboText = document.getElementById("combo-text");
+      const overlay = document.getElementById("overlay");
+      const closeBtn = overlay.querySelector(".close");
+      const sections = overlay.querySelectorAll(".section");
+      const navItems = document.querySelectorAll("#navbar li");
+      const tabNoKey = document.getElementById("tab-no-key");
+      const tabWithKey = document.getElementById("tab-with-key");
+      const leaderList = document.getElementById("leader-list");
+      const codeInput = document.getElementById("code-input");
+      const codeSubmit = document.getElementById("code-submit");
+
+      // Элементы кастомного окна
+      const customAlert = document.getElementById("custom-alert");
+      const customAlertText = document.getElementById("custom-alert-text");
+      const customAlertClose = document.getElementById("custom-alert-close");
+
+      /**
+       * Показывает кастомное окно с сообщением и необязимым колбэком,
+       * который выполняется после закрытия окна.
+       * @param {string} message
+       * @param {Function} [onClose]
+       */
+      function showAlert(message, onClose) {
+        customAlertText.innerHTML = message.replace(/\n/g, "<br>");
+        customAlert.style.display = "flex";
+        const closeHandler = () => {
+          customAlert.style.display = "none";
+          customAlertClose.removeEventListener("click", closeHandler);
+          if (typeof onClose === "function") onClose();
+        };
+        customAlertClose.addEventListener("click", closeHandler);
+      }
+      // Функция для предзагрузки списка URL-ов
+      function preloadImages(urls) {
+        const cache = [];
+        urls.forEach((src) => {
+          const img = new Image();
+          img.src = src;
+          cache.push(img);
+        });
+        // Возвращаем массив, чтобы GC не удалил картинки до окончания загрузки
+        return cache;
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const directions = ["up", "right", "down", "left"];
+        const colors = ["red", "blue"];
+        const urls = [];
+
+        directions.forEach((dir) => {
+          colors.forEach((color) => {
+            urls.push(`/static/images/${dir}_${color}.JPG`);
+          });
+        });
+
+        // Запускаем предзагрузку
+        window.preloadedAvatars = preloadImages(urls);
+      });
+      window.addEventListener("DOMContentLoaded", () => {
+        if (!localStorage.getItem("aboutShown")) {
+          overlay.classList.add("active");
+          sections.forEach((sec) => {
+            sec.classList.toggle("active", sec.id === "about");
+          });
+          localStorage.setItem("aboutShown", "true");
+        }
+      });
+
+      // User identification
+      function getUserName() {
+        // если есть пользовательская кука — используем её
+        const nameCookie = document.cookie
+          .split("; ")
+          .find((r) => r.startsWith("username="));
+        if (nameCookie) return decodeURIComponent(nameCookie.split("=")[1]);
+
+        // иначе — старый вариант, по userID
+        const cookie = document.cookie
+          .split("; ")
+          .find((r) => r.startsWith("userID="));
+        if (!cookie) return "";
+        const userID = cookie.split("=")[1];
+        return "User_" + userID.slice(0, 8);
+      }
+      const currentName = getUserName();
+      const nameDisplay = document.getElementById("current-name-display");
+      const nameInput = document.getElementById("name-input");
+      nameDisplay.textContent = currentName;
+      nameInput.value = currentName;
+
+      navItems.forEach((item) =>
+        item.addEventListener("click", () => {
+          overlay.classList.add("active");
+          const target = item.getAttribute("data-section");
+          sections.forEach((sec) =>
+            sec.classList.toggle("active", sec.id === target)
+          );
+          if (target === "leaders") loadLeaderboard();
+        })
+      );
+      closeBtn.addEventListener("click", () =>
+        overlay.classList.remove("active")
+      );
+
+      tabNoKey.addEventListener("click", () => {
+        tabNoKey.classList.add("active");
+        tabWithKey.classList.remove("active");
+        loadLeaderboard();
+      });
+      tabWithKey.addEventListener("click", () => {
+        tabWithKey.classList.add("active");
+        tabNoKey.classList.remove("active");
+        loadLeaderboard();
+      });
+
+      function loadLeaderboard() {
+        const withKey = tabWithKey.classList.contains("active") ? 1 : 0;
+        fetch(`/leaderboard?withKey=${withKey}&api=1`)
+          .then((res) => res.json())
+          .then((data) => {
+            leaderList.innerHTML = "";
+            data.forEach(({ name, score }) => {
+              const li = document.createElement("li");
+              li.textContent = `${name} — ${score}`;
+              if (name === currentName) li.classList.add("current");
+              leaderList.append(li);
+            });
+          });
+      }
+      function isInAppBrowser() {
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+
+        // Ключевые признаки встроенных браузеров
+        const inAppIndicators = [
+          /FBAN|FBAV/, // Facebook App
+          /Instagram/, // Instagram
+          /Line/, // LINE Messenger
+          /KAKAOTALK/, // KakaoTalk
+          /Twitter/, // Twitter
+          /VK/, // VK App
+          /WhatsApp/, // WhatsApp
+          /Telegram/, // Telegram
+          /WebView/, // Общий индикатор WebView
+          /\bwv\b/, // Android WebView
+          /; wv\)/, // Android WebView suffix
+        ];
+
+        return inAppIndicators.some((regex) => regex.test(ua));
+      }
+
+      function openInBrowser() {
+        window.open(location.href, "_blank");
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        if (isInAppBrowser()) {
+          document.getElementById("browser-banner").style.display = "block";
+        }
+      });
+      const nameSubmit = document.getElementById("name-submit");
+
+      nameSubmit.addEventListener("click", () => {
+        const newName = nameInput.value.trim();
+        if (!newName) {
+          showAlert("Введите имя");
+          return;
+        }
+        fetch("/set_name", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ name: newName }),
+        }).then((res) => {
+          if (res.ok) {
+            // записываем в куку и обновляем текущее имя
+            document.cookie = `username=${encodeURIComponent(
+              newName
+            )};path=/;max-age=${60 * 60 * 24 * 365}`;
+            showAlert("Имя сохранено!", () => {
+              overlay.classList.remove("active");
+              centerScore.textContent = `Счёт: ${score}`; // обновить, если нужно
+            });
+          } else {
+            showAlert("Ошибка сервера");
+          }
+        });
+      });
+
+      codeSubmit.addEventListener("click", () => {
+        const key = codeInput.value.trim();
+        if (!key) {
+          showAlert("Введите код");
+          return;
+        }
+        fetch("/set_key", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ key }),
+        }).then((res) => {
+          if (res.ok) {
+            document.cookie = `keyID=${encodeURIComponent(key)};path=/`;
+            showAlert("Код принят!", () => {
+              overlay.classList.remove("active");
+            });
+          } else {
+            showAlert("Неверный код");
+          }
+        });
+      });
+
+      startBtn.addEventListener("click", () => {
+        if (!gameActive) startGame();
+        else endGame();
+      });
+      let currentDir,
+        currentColor,
+        score = 0,
+        streak = 0,
+        gameActive = false,
+        timeLeft = 45,
+        timerInterval;
+      const directions = ["up", "right", "down", "left"];
+
+      function startGame() {
+        startBtn.textContent = "Закончить игру";
+        avatar.style.opacity = 1;
+        document.getElementById("status").style.display = "flex";
+        score = 0;
+        streak = 0;
+        centerScore.textContent = `Счёт: ${score}`;
+        timeLeft = 45;
+        timerBar.style.width = "100%";
+        gameActive = true;
+        nextAvatar();
+        timerInterval = setInterval(() => {
+          timeLeft -= 0.1;
+          if (timeLeft <= 0) return endGame();
+          timerBar.style.width = (timeLeft / 45) * 100 + "%";
+        }, 100);
+      }
+      function endGame() {
+        clearInterval(timerInterval);
+        gameActive = false;
+
+        // Сначала сохраняем результат
+        fetch("/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ score }),
+        })
+          // Потом сразу запрашиваем ваше место
+          .then(() => {
+            return fetch(`/rank`);
+          })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.rank === null) {
+              showAlert(
+                `Время вышло! Ваш счёт: ${score}. Вы ещё не в рейтинге.`,
+                () => {
+                  location.reload();
+                }
+              );
+            } else {
+              showAlert(
+                `Время вышло! Ваш счёт: ${score}.\nВаше место: ${data.rank} из ${data.total}.`,
+                () => {
+                  location.reload();
+                }
+              );
+            }
+          })
+          .catch((err) => {
+            console.error(err);
+            showAlert(
+              `Сохранено (${score}), но не удалось получить место в рейтинге.`,
+              () => {
+                location.reload();
+              }
+            );
+          });
+      }
+      function opposite(d) {
+        return { up: "down", down: "up", left: "right", right: "left" }[d];
+      }
+      function animateAvatar(correct) {
+        avatar.classList.remove("pop", "shake");
+        void avatar.offsetWidth;
+        avatar.classList.add(correct ? "pop" : "shake");
+      }
+      function showCombo(p) {
+        comboText.textContent = "Комбо " + p;
+        comboText.classList.remove("show-combo");
+        void comboText.offsetWidth;
+        comboText.classList.add("show-combo");
+      }
+      function showPoint(p) {
+        comboText.textContent = (p > 0 ? "+" : "") + p;
+        comboText.classList.remove("show-combo");
+        void comboText.offsetWidth;
+        comboText.classList.add("show-combo");
+      }
+      function nextAvatar() {
+        let dir, color;
+        // Генерируем новую пару, пока она совпадает со старой
+        do {
+          dir = directions[Math.floor(Math.random() * directions.length)];
+          color = Math.random() < 0.5 ? "red" : "blue";
+        } while (dir === currentDir && color === currentColor);
+
+        // Сохраняем обновлённые значения
+        currentDir = dir;
+        currentColor = color;
+        avatar.src = `/static/images/${currentDir}_${currentColor}.JPG`;
+      }
+      function handleSwipe(dir) {
+        if (!gameActive) return;
+        const expected =
+          currentColor === "red" ? currentDir : opposite(currentDir);
+        const correct = dir === expected;
+        let points = 0;
+        if (correct) {
+          streak++;
+          points = 1;
+          if (streak === 3) points += 2;
+          else if (streak === 6) points += 3;
+          else if (streak === 10) points += 5;
+          else if (streak === 15) {
+            points += 10;
+            streak = 0;
+          }
+          if (points > 1) {
+            showCombo(streak);
+          } else {
+            showPoint(points);
+          }
+
+          score += points;
+        } else {
+          score = Math.max(0, score - 1);
+          streak = 0;
+          points = -1;
+          showPoint(points);
+        }
+        centerScore.textContent = `Счёт: ${score}`;
+        animateAvatar(correct);
+        setTimeout(nextAvatar, 300);
+      }
+      let sx = 0,
+        sy = 0;
+      document.getElementById("game").addEventListener("touchstart", (e) => {
+        const t = e.changedTouches[0];
+        sx = t.clientX;
+        sy = t.clientY;
+      });
+      document.getElementById("game").addEventListener("touchend", (e) => {
+        const t = e.changedTouches[0],
+          dx = t.clientX - sx,
+          dy = t.clientY - sy;
+        if (Math.hypot(dx, dy) < 30) return;
+        const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+        const dir =
+          ang > -45 && ang <= 45
+            ? "right"
+            : ang > 45 && ang <= 135
+            ? "down"
+            : ang > 135 || ang <= -135
+            ? "left"
+            : "up";
+        handleSwipe(dir);
+      });
+    </script>
+  </body>
+</html>

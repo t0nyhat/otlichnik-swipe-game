@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Технологии — Отличник Swipe Game</title>
+  <style>
+    /* Базовые стили */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      color: #333;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 800px;
+      margin: 2rem auto;
+      background: #fff;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      animation: fadeInUp 0.8s ease-out;
+    }
+    h1 {
+      color: #813838;
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      animation: fadeIn 1s ease-out;
+    }
+    h2 {
+      color: #813838;
+      font-size: 1.8rem;
+      margin-top: 2rem;
+      animation: fadeIn 1s ease-out;
+    }
+    p {
+      font-size: 1rem;
+      line-height: 1.6;
+      animation: fadeIn 1.2s ease-out;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      animation: fadeIn 1.4s ease-out;
+    }
+    li {
+      margin: 0.5rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+      font-size: 1rem;
+      animation: fadeInUp 1.6s ease-out;
+    }
+    li::before {
+      content: '✔️';
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    code, pre {
+      background: #f5f5f5;
+      padding: 0.2rem 0.4rem;
+      font-family: Consolas, 'Courier New', monospace;
+      border-radius: 3px;
+      animation: fadeIn 1.8s ease-out;
+    }
+    pre {
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+    }
+    a {
+      color: #813838;
+      text-decoration: none;
+      animation: fadeIn 2s ease-out;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .note {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 1rem;
+      text-align: center;
+      animation: fadeIn 2.2s ease-out;
+    }
+
+    /* Анимации */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Медиа-запросы для адаптивности */
+    @media (max-width: 768px) {
+      .container {
+        margin: 1rem;
+        padding: 1.5rem;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+      }
+      li {
+        font-size: 0.95rem;
+        padding-left: 1.2rem;
+      }
+      pre {
+        font-size: 0.85rem;
+      }
+    }
+    @media (max-width: 480px) {
+      .container {
+        margin: 0.5rem;
+        padding: 1rem;
+      }
+      h1 {
+        font-size: 1.75rem;
+      }
+      h2 {
+        font-size: 1.25rem;
+      }
+      li {
+        font-size: 0.9rem;
+        padding-left: 1rem;
+      }
+      pre {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Игра Отличник</h1>
+    <p>Современный мир — это мир технологий. Знакомство с веб‑разработкой может не только дать толчок к будущей профессии, но и поможет ребенку освоить ключевые понятия работы в сети.</p>
+
+    <h2>Цель проекта</h2>
+    <p>Игра создана вместе с Сыном в образовательных целях, для знакомства с основными технологиями построения сайтов на примере игры.
+        На ярмарке мы, как и в прошлом году, представляем цифровой продукт! 
+    </p>
+
+    <h2>Использованные технологии</h2>
+    <ul>
+      <li><strong>HTML5</strong> и <strong>CSS3</strong> — структура и стилизация страницы.</li>
+      <li><strong>JavaScript</strong> (Vanilla) — обработка свайпов, анимации и динамика.</li>
+      <li>Использование записей <strong>Cookie</strong> для идентификации игроков</li>
+      <li><strong>Python 3</strong> и <strong>Flask</strong> — серверное приложение и API.</li>
+      <li>Запуск <strong>Flask</strong>-приложения через <strong>gunicorn</strong></li>
+      <li><strong>SQLite</strong> — база данных для хранения результатов.</li>
+      <li><strong>Jinja2</strong> — шаблонизатор Flask.</li>
+      <li><strong>nginx</strong> — реверс‑прокси и HTTPS.</li>
+      <li>Сервер: <strong>Ubuntu Server</strong>.</li>
+      <li>Домены и SSL: <strong>otlichnik-game.ru</strong>, Let's Encrypt.</li>
+      <li>Помощь по коду и вообще: <strong>ChatGPT</strong>.</li>
+    </ul>
+    <p><a href="{{ url_for('index') }}">← Вернуться в игру</a></p>
+  </div>
+</body>
+</html>

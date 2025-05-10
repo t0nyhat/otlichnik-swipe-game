@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Panel</title>
+  <style>
+    body { font-family: sans-serif; background: #f5f5f5; margin: 0; padding: 2rem; }
+    h1 { color: #813838; }
+    form { margin-bottom: 1rem; }
+    button { background: #813838; color: #fff; border: none; padding: 0.5rem 1rem; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { padding: 0.5rem; border: 1px solid #ccc; text-align: left; }
+    th { background: #eee; }
+    .used { color: #d00; }
+    .unused { color: #080; }
+  </style>
+</head>
+<body>
+  <h1>Панель администратора</h1>
+  <form action="{{ url_for('gen_key') }}" method="post">
+    <button type="submit">Сгенерировать новый ключ</button>
+  </form>
+  <table>
+    <thead>
+      <tr>
+        <th>KeyID</th>
+        <th>Дата создания</th>
+        <th>Использован пользователем</th>
+        <th>Имя пользователя</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for k in keys %}
+      <tr>
+        <td>{{ k.keyID }}</td>
+        <td>{{ k.created_at }}</td>
+        <td>
+          {% if k.used_by %}
+            <span class="used">{{ k.used_by }}</span>
+          {% else %}
+            <span class="unused">ещё не используется</span>
+          {% endif %}
+        </td>
+        <td>
+          {{ k.name }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><a href="{{ url_for('index') }}">← Вернуться в игру</a></p>
+</body>
+</html>

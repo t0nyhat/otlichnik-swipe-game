@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaderboard</title>
+  <style>
+    body { font-family: sans-serif; background: #fefffa; color: #333; margin: 0; padding: 2rem; }
+    h1 { color: #813838; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 0.5rem 0; border-bottom: 1px solid #ddd; }
+    .current { background: #fffa8b; }
+    a { color: #813838; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>Рейтинг игроков</h1>
+  <ul>
+    {% for row in rows %}
+      <li{% if row.name == cookie_user %} class="current"{% endif %}>
+        {{ row.name }} — {{ row.score }}
+      </li>
+    {% endfor %}
+  </ul>
+  <p><a href="{{ url_for('index') }}">← Вернуться в игру</a></p>
+</body>
+</html>
