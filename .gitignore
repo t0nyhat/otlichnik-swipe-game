@@ -10,3 +10,4 @@ htmlcov/
 .tox/
 docs/_build/
 game.db
+.env
