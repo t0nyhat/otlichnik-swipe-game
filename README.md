@@ -34,7 +34,7 @@ Cобирайте комбо и побеждайте!
 
 1. **Клонируйте репозиторий:**
     ```bash
-    git clone <repo-url>
+    git clone https://gitverse.ru/t0nyhat/otlichnik-swipe-game.git
     cd game
     ```
 
