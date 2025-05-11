@@ -1,0 +1,213 @@
+openapi: 2.0.0
+info:
+  title: Game API
+  version: "1.0"
+  description: API для игры с использованием cookie и базы данных.
+servers:
+  - url: http://localhost:5000
+
+paths:
+  /:
+    get:
+      summary: Главная страница
+      description: Возвращает главную страницу.
+      responses:
+        "200":
+          description: Успешный ответ (HTML)
+
+  /tech:
+    get:
+      summary: Техническая страница
+      description: Возвращает страницу с технической информацией.
+      responses:
+        "200":
+          description: Успешный ответ (HTML)
+
+  /submit:
+    post:
+      summary: Отправка результата
+      description: Отправляет игровой результат. Использует cookie `userID`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                keyID:
+                  type: string
+                name:
+                  type: string
+                score:
+                  type: integer
+      parameters:
+        - name: userID
+          in: cookie
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Результат успешно сохранён
+        "400":
+          description: Ошибка в данных или ключе
+        "403":
+          description: Ключ недействителен
+
+  /set_name:
+    post:
+      summary: Установить имя игрока
+      description: Сохраняет имя пользователя. Использует cookie `userID`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      parameters:
+        - name: userID
+          in: cookie
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Имя успешно сохранено
+        "400":
+          description: Ошибка при сохранении имени
+
+  /set_key:
+    post:
+      summary: Привязка ключа к пользователю
+      description: Устанавливает игровой ключ. Использует cookie `userID`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                keyID:
+                  type: string
+      parameters:
+        - name: userID
+          in: cookie
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ключ успешно привязан
+        "400":
+          description: Ошибка при привязке ключа
+
+  /admin:
+    get:
+      summary: Админ-панель
+      description: Показывает панель администратора.
+      responses:
+        "200":
+          description: Админ-панель (HTML)
+
+  /admin/generate:
+    post:
+      summary: Генерация нового ключа (админ)
+      description: Генерирует игровой ключ. Требует пароль администратора.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                admin_password:
+                  type: string
+      responses:
+        "200":
+          description: Ключ успешно создан
+        "403":
+          description: Неверный пароль администратора
+
+  /key_leaderboard:
+    get:
+      summary: Лидерборд по ключам
+      description: Возвращает рейтинг по ключам. Использует cookie `userID`.
+      parameters:
+        - name: userID
+          in: cookie
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Успешный ответ (JSON)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    keyID:
+                      type: string
+                    score:
+                      type: integer
+
+  /leaderboard:
+    get:
+      summary: Лидерборд
+      description: Возвращает топ игроков. Использует cookie `userID`.
+      parameters:
+        - name: userID
+          in: cookie
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Успешный ответ (JSON)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    score:
+                      type: integer
+
+  /leaderboard.html:
+    get:
+      summary: HTML лидерборд
+      description: Возвращает HTML-версию лидерборда.
+      responses:
+        "200":
+          description: Успешный ответ (HTML)
+
+  /rank:
+    get:
+      summary: Рейтинг игрока
+      description: Возвращает рейтинг конкретного игрока. Использует cookie `userID`.
+      parameters:
+        - name: userID
+          in: cookie
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Успешный ответ (JSON)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rank:
+                    type: integer
+                  score:
+                    type: integer

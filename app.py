@@ -1,4 +1,5 @@
 from flask import Flask, request, make_response, render_template, redirect, url_for, flash, jsonify
+from flasgger import Swagger
 import sqlite3
 import uuid
 import os
@@ -6,6 +7,7 @@ from functools import wraps
 from datetime import datetime
 
 app = Flask(__name__)
+swagger = Swagger(app, template_file='swagger.yaml')
 app.secret_key = os.getenv('SECRET_KEY')
 DB = 'game.db'
 ADMIN_PASSWORD = os.getenv('ADMIN_PASS')
